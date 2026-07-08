@@ -1,0 +1,146 @@
+{
+  "device_id": "rv1126b_device001",
+  "led_name": "work",
+  "log_dir": "logs_runtime",
+  "mqtt": {
+    "enabled": true,
+    "host": "192.168.137.1",
+    "port": 1883,
+    "username": null,
+    "password": null,
+    "keepalive": 60,
+    "qos": 0,
+    "retain": false
+  },
+  "http": {
+    "enabled": true,
+    "base_url": "http://192.168.137.1:8765",
+    "timeout_sec": 5
+  },
+  "subscribe_topics": [
+    "store/rv1126b_device001/a2b/#",
+    "face_attendance",
+    "sound_recognition"
+  ],
+  "camera": {
+    "device": "/dev/video31",
+    "pixel_format": "NV12",
+    "width": 640,
+    "height": 480,
+    "fps": 10,
+    "io_mode": 2,
+    "quality": 70,
+    "auto_probe": true,
+    "probe_timeout": 3.0,
+    "probe_devices": ["/dev/video31", "/dev/video23", "/dev/video0"],
+    "probe_formats": ["NV12", "UYVY", "NV21"],
+    "probe_sizes": [[640, 480], [800, 600], [320, 320]],
+    "probe_io_modes": [2, 4, 1]
+  },
+  "live": {
+    "host": "0.0.0.0",
+    "port": 8081
+  },
+  "capture": {
+    "seconds": 10,
+    "video_ext": ".mp4",
+    "mp4_bitrate": 1000
+  },
+  "audio": {
+    "alarm_enabled": true,
+    "alarm_file": "/userdata/media/audio/alarm.wav",
+    "vip_file": "/userdata/media/audio/vip.wav",
+    "alarm_command": ["aplay", "{file}"],
+    "record_channels": 2,
+    "record_rate": 44100,
+    "record_format": "cd"
+  },
+  "paths": {
+    "capture_dir": "/userdata/home/captures",
+    "camera_store_dir": "/userdata/cemra",
+    "evidence_dir": "/userdata/home/evidence"
+  },
+  "member_a": {
+    "timeout_sec": 240
+  },
+  "behavior_http": {
+    "port": 18080
+  },
+  "modules": {
+    "face": {
+      "root": "/userdata/home/face_attendance",
+      "code_dir": "/userdata/home/face_attendance/code",
+      "command": [
+        "/userdata/miniforge3/envs/face_attendance_3_rknn_3.10/bin/python",
+        "face_attendance_rknn.py",
+        "--video",
+        "../data/1.mp4",
+        "--mode",
+        "track",
+        "--known-attendees",
+        "../attendees",
+        "--known-vips",
+        "../vips",
+        "--augment-count",
+        "0",
+        "--recog-threshold",
+        "60",
+        "--enable-mqtt",
+        "--mqtt-broker",
+        "192.168.137.1",
+        "--mqtt-port",
+        "1883",
+        "--mqtt-topic",
+        "face_attendance"
+      ]
+    },
+    "sound": {
+      "root": "/userdata/home/sound_recognition",
+      "code_dir": "/userdata/home/sound_recognition/code",
+      "command": [
+        "/userdata/miniforge3/envs/sound_recognition_1_rknn_3.9/bin/python",
+        "sound_recognition_rknn.py",
+        "--input",
+        "../data",
+        "--mqtt",
+        "--mqtt-broker",
+        "192.168.137.1",
+        "--mqtt-port",
+        "1883",
+        "--mqtt-topic",
+        "sound_recognition"
+      ]
+    },
+    "behavior": {
+      "root": "/userdata/home/behavior_recognition",
+      "code_dir": "/userdata/home/behavior_recognition/code",
+      "command": [
+        "/userdata/miniforge3/envs/behaviour_recognition_1_rknn_3.10/bin/python",
+        "behaviour_recognition_rknn.py",
+        "--video-path",
+        "../data/1.mp4",
+        "--http-url",
+        "http://127.0.0.1:18080/upload"
+      ]
+    }
+  },
+  "schedule": [
+    {
+      "mode": "BUSINESS",
+      "start": "08:00",
+      "end": "22:00"
+    },
+    {
+      "mode": "NIGHT",
+      "start": "22:00",
+      "end": "08:00"
+    }
+  ],
+  "led_patterns": {
+    "BOOT": {"trigger": "timer", "delay_on": 100, "delay_off": 900},
+    "BUSINESS": {"trigger": "timer", "delay_on": 1000, "delay_off": 1000},
+    "NIGHT": {"trigger": "timer", "delay_on": 200, "delay_off": 200},
+    "STANDBY": {"trigger": "timer", "delay_on": 80, "delay_off": 3000},
+    "ALARM": {"trigger": "timer", "delay_on": 80, "delay_off": 80}
+  }
+}
